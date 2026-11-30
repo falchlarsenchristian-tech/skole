@@ -6,10 +6,6 @@
 #include <stdexcept>
 #include <string>
 
-// ==========================================
-// INSTRUCTIONS
-// ==========================================
-
 enum Opcode
 {
     NOP,
@@ -48,17 +44,13 @@ enum
     P
 };
 
-// ==========================================
-// CONSTANTS
-// ==========================================
+// constants
 
 constexpr uint16_t RAM_SIZE = 65535;
 constexpr uint16_t STACK_TOP = 0xFFFF;
 constexpr uint16_t STACK_BASE = 0xF000;
 
-// ==========================================
 // CPU
-// ==========================================
 
 struct CPU
 {
@@ -84,9 +76,7 @@ struct RAM
 CPU cpu;
 RAM ram;
 
-// ==========================================
-// INSTRUCTION DECODING
-// ==========================================
+// instruction decoding
 
 int getOpcode(uint16_t ir)
 {
@@ -120,9 +110,7 @@ int getSignedImmediate(uint16_t ir)
     return value;
 }
 
-// ==========================================
-// 16-BIT ARITHMETIC
-// ==========================================
+// 16b arithmatic
 
 // Wrap an integer into the signed 16-bit range.
 int16_t wrap16(int32_t value)
@@ -137,9 +125,7 @@ int16_t wrap16(int32_t value)
     );
 }
 
-// ==========================================
-// CONDITION CODES
-// ==========================================
+// update flags
 
 void updateCC(int32_t val)
 {
@@ -148,9 +134,7 @@ void updateCC(int32_t val)
     cpu.cc[P] = val > 0;
 }
 
-// ==========================================
-// MEMORY
-// ==========================================
+// memory
 
 void fetch()
 {
@@ -179,9 +163,7 @@ void store(uint16_t address, int16_t value)
     ram.mem[ram.mar] = ram.mdr;
 }
 
-// ==========================================
-// STACK
-// ==========================================
+// stack
 
 void push(int16_t value)
 {
@@ -201,9 +183,7 @@ int16_t pop()
     return ram.mem[cpu.sp];
 }
 
-// ==========================================
-// EXECUTION
-// ==========================================
+// instruction execution
 
 void execute()
 {
@@ -224,9 +204,8 @@ void execute()
         cpu.running = false;
         break;
 
-    // --------------------------------------
-    // DATA MOVEMENT
-    // --------------------------------------
+    
+    // moving data
 
     case MOV:
         cpu.r[dst] = cpu.r[src];
@@ -236,9 +215,8 @@ void execute()
         cpu.r[dst] = static_cast<int16_t>(immediate);
         break;
 
-    // --------------------------------------
-    // ARITHMETIC
-    // --------------------------------------
+    
+    // arithmatic
 
     case ADD:
     {
@@ -285,9 +263,7 @@ void execute()
         break;
     }
 
-    // --------------------------------------
-    // BITWISE
-    // --------------------------------------
+    // bitwise operations
 
     case AND:
     {
@@ -332,9 +308,7 @@ void execute()
         break;
     }
 
-    // --------------------------------------
-    // COMPARISON
-    // --------------------------------------
+    // comparisons
 
     case CMP:
     {
@@ -356,9 +330,7 @@ void execute()
         break;
     }
 
-    // --------------------------------------
-    // MEMORY
-    // --------------------------------------
+    // memory
 
     case LOAD:
         cpu.r[dst] = load(unsignedImmediate);
@@ -368,9 +340,7 @@ void execute()
         store(unsignedImmediate, cpu.r[dst]);
         break;
 
-    // --------------------------------------
-    // JUMPS
-    // --------------------------------------
+    // jumps
 
     case JMP:
         cpu.pc = unsignedImmediate;
@@ -396,9 +366,7 @@ void execute()
             cpu.pc = unsignedImmediate;
         break;
 
-    // --------------------------------------
-    // STACK
-    // --------------------------------------
+    // stack
 
     case PUSH:
         push(cpu.r[dst]);
@@ -408,9 +376,7 @@ void execute()
         cpu.r[dst] = pop();
         break;
 
-    // --------------------------------------
-    // SUBROUTINES
-    // --------------------------------------
+    //subroutines
 
     case CALL:
         push(static_cast<int16_t>(cpu.pc));
@@ -421,9 +387,7 @@ void execute()
         cpu.pc = static_cast<uint16_t>(pop());
         break;
 
-    // --------------------------------------
-    // INVALID INSTRUCTION
-    // --------------------------------------
+    // faliure
 
     default:
         throw std::runtime_error(
@@ -432,9 +396,7 @@ void execute()
     }
 }
 
-// ==========================================
-// PROGRAM LOADING
-// ==========================================
+// load program
 
 void loadProgram(const std::vector<uint16_t>& program)
 {
@@ -450,9 +412,7 @@ void loadProgram(const std::vector<uint16_t>& program)
     }
 }
 
-// ==========================================
-// FETCH-DECODE-EXECUTE LOOP
-// ==========================================
+// fetch-deciode-execute loop
 
 void run(uint64_t maxInstructions = 1000000)
 {
@@ -476,9 +436,7 @@ void run(uint64_t maxInstructions = 1000000)
     }
 }
 
-// ==========================================
-// DEBUGGING
-// ==========================================
+// debugging
 
 void dumpCPU()
 {
@@ -504,8 +462,12 @@ void dumpCPU()
     std::cout << "===============================\n";
 }
 
+// main
+
 int main()
 {
+
+    // program with instructions
     std::vector<uint16_t> program = {
         static_cast<uint16_t>((MOVI << 11) | (0 << 8) | 10),
         static_cast<uint16_t>((MOVI << 11) | (1 << 8) | 20),
